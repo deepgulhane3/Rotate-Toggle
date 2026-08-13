@@ -115,6 +115,16 @@ class MainActivity : ComponentActivity() {
                 Settings.System.ACCELEROMETER_ROTATION
             )
             val newValue = if (current == 1) 0 else 1
+
+            // Lock to the orientation the device is in right now
+            if (newValue == 0) {
+                Settings.System.putInt(
+                    contentResolver,
+                    Settings.System.USER_ROTATION,
+                    currentDisplayRotation()
+                )
+            }
+
             Settings.System.putInt(
                 contentResolver,
                 Settings.System.ACCELEROMETER_ROTATION,
@@ -126,6 +136,11 @@ class MainActivity : ComponentActivity() {
         } catch (_: Settings.SettingNotFoundException) {
             Toast.makeText(this, "Could not change rotation setting", Toast.LENGTH_SHORT).show()
         }
+    }
+
+    private fun currentDisplayRotation(): Int {
+        @Suppress("DEPRECATION")
+        return display?.rotation ?: windowManager.defaultDisplay.rotation
     }
 }
 
@@ -223,7 +238,7 @@ private fun RotateToggleScreen(
                     } else if (isAutoRotateOn) {
                         "Screen will rotate with device orientation"
                     } else {
-                        "Screen rotation is locked"
+                        "Screen is locked in the current orientation"
                     },
                     style = MaterialTheme.typography.bodyLarge,
                     color = Slate800.copy(alpha = 0.75f),
